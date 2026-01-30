@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FT Store • Cards</title>
+
+  <!-- Satoshi (Fontshare) -->
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap">
+
+  <style>
+    :root{
+      --bg:#f5f5f7;
+      --card:#ffffff;
+      --text:#1d1d1f;
+      --muted:#6e6e73;
+      --link:#0066cc;
+      --shadow: 0 18px 45px rgba(0,0,0,.10);
+      --radius: 28px;
+      --gap: 18px;
+
+      /* “peek” do próximo card (igual Apple) */
+      --peek: 64px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:"Satoshi", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    /* ===== Topbar (igual print) ===== */
+    .topbar{
+      height: 110px;
+      background: #0b0b0c;
+      color:#fff;
+      display:flex;
+      align-items:center;
+      padding: 18px 18px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar__inner{
+      width:100%;
+      display:grid;
+      grid-template-columns: 48px 1fr 48px;
+      align-items:center;
+      gap: 12px;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .icon-btn{
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 0;
+      background: transparent;
+      color: #fff;
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+    }
+    .icon-btn:active{transform:scale(.98)}
+    .burger{
+      width: 22px; height: 16px; position:relative;
+    }
+    .burger::before,.burger::after,.burger span{
+      content:"";
+      position:absolute; left:0; right:0;
+      height:2px; border-radius:2px;
+      background: rgba(255,255,255,.85);
+    }
+    .burger::before{top:0}
+    .burger span{top:7px}
+    .burger::after{bottom:0}
+
+    .logo{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      user-select:none;
+    }
+    .logo-mark{
+      width: 34px; height: 42px;
+      border: 2px solid rgba(255,255,255,.75);
+      border-radius: 10px;
+      position:relative;
+    }
+    .logo-mark::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      display:grid;
+      place-items:center;
+      font-size: 18px;
+      opacity:.9;
+    }
+    .logo-text{
+      font-size: 26px;
+      line-height: 1;
+    }
+    .logo-text b{font-weight:900}
+    .bag{
+      width: 22px; height: 22px;
+      border:2px solid rgba(255,255,255,.8);
+      border-radius: 6px;
+      position:relative;
+    }
+    .bag::before{
+      content:"";
+      position:absolute;
+      width: 12px; height: 7px;
+      border:2px solid rgba(255,255,255,.8);
+      border-bottom:0;
+      border-radius: 10px 10px 0 0;
+      left:50%; transform:translateX(-50%);
+      top:-7px;
+      background:transparent;
+    }
+
+    /* ===== Conteúdo ===== */
+    .wrap{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 22px 16px 40px;
+    }
+
+    h1{
+      margin: 0;
+      font-size: clamp(34px, 8vw, 46px);
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      font-weight: 900;
+    }
+    .cta{
+      margin-top: 10px;
+      display:inline-flex;
+      gap: 6px;
+      align-items:center;
+      text-decoration:none;
+      color: var(--link);
+      font-weight: 500;
+      font-size: 22px;
+    }
+    .cta:hover{ text-decoration: underline; }
+
+    /* ===== Carousel (cards grandes) ===== */
+    .carousel{
+      margin-top: 20px;
+    }
+    .track{
+      display:flex;
+      gap: var(--gap);
+      overflow-x:auto;
+      overflow-y:hidden;
+      scroll-snap-type:x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width:none;
+      padding: 14px 0 10px;
+      scroll-behavior:smooth;
+      overscroll-behavior-x: contain;
+    }
+    .track::-webkit-scrollbar{display:none;}
+
+    .card{
+      scroll-snap-align: start;
+      flex: 0 0 calc(100% - var(--peek));
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px 22px 22px;
+      position:relative;
+      min-height: 520px;
+    }
+
+    @media (min-width: 520px){
+      .card{ flex-basis: 440px; }
+    }
+
+    .tag{
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .title{
+      margin: 18px 0 12px;
+      font-size: 32px;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      font-weight: 900;
+    }
+    .desc{
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.35;
+      max-width: 40ch;
+      font-weight: 400;
+    }
+
+    .photo{
+      position:absolute;
+      left: 22px;
+      right: 22px;
+      bottom: 22px;
+      height: 250px;
+      border-radius: 22px;
+      overflow:hidden;
+      background: #eee;
+    }
+    .photo img{
+      width:100%;
+      height:100%;
+      object-fit: cover;
+      display:block;
+    }
+
+    .plus{
+      position:absolute;
+      right: 18px;
+      bottom: 18px;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 0;
+      background: rgba(0,0,0,.82);
+      color: #fff;
+      font-size: 24px;
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+    }
+    .plus:active{ transform: scale(.98); }
+
+    /* bolinhas (bem discretas) */
+    .dots{
+      display:flex;
+      gap: 8px;
+      justify-content:center;
+      margin-top: 10px;
+    }
+    .dot{
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(0,0,0,.22);
+      border:0;
+      padding:0;
+      cursor:pointer;
+    }
+    .dot[aria-current="true"]{
+      width: 26px;
+      background: rgba(0,0,0,.70);
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .track{ scroll-behavior: auto; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <button class="icon-btn" aria-label="Menu">
+        <div class="burger"><span></span></div>
+      </button>
+
+      <div class="logo" aria-label="FT Store">
+        <div class="logo-mark" aria-hidden="true"></div>
+        <div class="logo-text"><b>FT</b>store</div>
+      </div>
+
+      <button class="icon-btn" aria-label="Sacola">
+        <div class="bag" aria-hidden="true"></div>
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <main class="wrap">
+    <h1>Motivos para comprar seu<br>iPhone na FT Store.</h1>
+    <a class="cta" href="#">Comprar iPhone <span aria-hidden="true">›</span></a>
+
+    <section class="carousel" aria-label="Cards em carrossel">
+      <div class="track" id="track"></div>
+      <div class="dots" id="dots" aria-label="Indicadores"></div>
+    </section>
+  </main>
+
+  <script>
+    // ====== EDITE AQUI seus 4 cards ======
+    const CARDS = [
+      {
+        tag: "RECOMENDAÇÃO ESPECIALIZADA",
+        title: "Compre com quem entende de iPhone.",
+        desc: "Fale com especialistas para fazer a melhor escolha. Na loja ou online.",
+        img: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        tag: "ENTREGA",
+        title: "Receba do seu jeito. Sem complicação.",
+        desc: "Entrega rápida ou retirada. Acompanhe tudo pelo site.",
+        img: "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        tag: "TROCA",
+        title: "Troque seu iPhone e economize.",
+        desc: "Avaliação rápida e desconto na compra do novo aparelho.",
+        img: "https://images.unsplash.com/photo-1523474253046-8cd2748b5fd2?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        tag: "SUPORTE",
+        title: "Suporte humano quando você precisar.",
+        desc: "Configuração, migração e dúvidas — com atendimento dedicado.",
+        img: "https://images.unsplash.com/photo-1551836022-deb4988cc6c0?auto=format&fit=crop&w=1200&q=80"
+      },
+    ];
+
+    const track = document.getElementById("track");
+    const dots = document.getElementById("dots");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Loop infinito suave usando clones
+    const originals = CARDS.map((c,i)=>({...c, __i:i, __type:"orig"}));
+    const items = [
+      {...originals[originals.length-1], __type:"clone"},
+      ...originals,
+      {...originals[0], __type:"clone"},
+    ];
+
+    function cardHTML(c){
+      return `
+        <article class="card" data-index="${c.__i}" data-type="${c.__type}">
+          <div class="tag">${c.tag}</div>
+          <h3 class="title">${c.title}</h3>
+          <p class="desc">${c.desc}</p>
+          <div class="photo">
+            <img src="${c.img}" alt="">
+          </div>
+          <button class="plus" aria-label="Abrir">+</button>
+        </article>
+      `;
+    }
+
+    track.innerHTML = items.map(cardHTML).join("");
+
+    function renderDots(active){
+      dots.innerHTML = "";
+      for(let i=0;i<originals.length;i++){
+        const b=document.createElement("button");
+        b.className="dot";
+        b.type="button";
+        b.setAttribute("aria-label", `Ir para card ${i+1}`);
+        b.setAttribute("aria-current", String(i===active));
+        b.addEventListener("click", ()=>goToOriginal(i));
+        dots.appendChild(b);
+      }
+    }
+
+    function getStep(){
+      const card = track.querySelector(".card");
+      if(!card) return 0;
+      const gap = parseFloat(getComputedStyle(track).gap || 0);
+      return card.getBoundingClientRect().width + gap;
+    }
+
+    let visualIndex = 1; // começa no primeiro original (porque 0 é clone)
+    let isJumping = false;
+
+    function scrollToIndex(idx, smooth=true){
+      const step = getStep();
+      if(!step) return;
+      if(reducedMotion) smooth = false;
+      track.scrollTo({ left: step*idx, behavior: smooth ? "smooth" : "auto" });
+      visualIndex = idx;
+      updateDots();
+    }
+
+    function activeOriginalFromVisual(idx){
+      const n = originals.length;
+      if(idx <= 0) return n-1;
+      if(idx >= n+1) return 0;
+      return idx-1;
+    }
+
+    function updateDots(){
+      renderDots(activeOriginalFromVisual(visualIndex));
+    }
+
+    function goToOriginal(i){
+      stopAutoplayTemporarily();
+      scrollToIndex(i+1, true);
+    }
+
+    function normalizeIfClone(){
+      if(isJumping) return;
+      const n = originals.length;
+
+      if(visualIndex === n+1){ // clone final
+        isJumping = true;
+        requestAnimationFrame(()=> {
+          scrollToIndex(1, false);
+          isJumping = false;
+        });
+      } else if(visualIndex === 0){ // clone inicial
+        isJumping = true;
+        requestAnimationFrame(()=> {
+          scrollToIndex(n, false);
+          isJumping = false;
+        });
+      }
+    }
+
+    // Atualiza visualIndex conforme scroll (leve, sem travar)
+    let raf=null;
+    track.addEventListener("scroll", () => {
+      if(raf) return;
+      raf = requestAnimationFrame(()=>{
+        raf=null;
+        const step = getStep();
+        if(!step) return;
+        visualIndex = Math.round(track.scrollLeft / step);
+        updateDots();
+      });
+    }, { passive:true });
+
+    // scrollend (fallback timer)
+    track.addEventListener("scrollend", normalizeIfClone);
+    let t=null;
+    track.addEventListener("scroll", () => {
+      clearTimeout(t);
+      t=setTimeout(normalizeIfClone, 120);
+    }, { passive:true });
+
+    // ===== Autoplay 5s =====
+    let timer=null;
+    let pausedByUser=false;
+    let isVisible=true;
+
+    const io = new IntersectionObserver((entries)=>{
+      isVisible = entries.some(e=>e.isIntersecting);
+    }, { threshold:0.25 });
+    io.observe(track);
+
+    function startAutoplay(){
+      if(reducedMotion) return;
+      clearInterval(timer);
+      timer = setInterval(()=>{
+        if(pausedByUser) return;
+        if(!isVisible) return;
+        scrollToIndex(visualIndex + 1, true);
+      }, 5000);
+    }
+
+    function stopAutoplayTemporarily(){
+      pausedByUser = true;
+      clearTimeout(stopAutoplayTemporarily._t);
+      stopAutoplayTemporarily._t = setTimeout(()=> pausedByUser=false, 4500);
+    }
+
+    ["pointerdown","wheel","touchstart","keydown"].forEach(evt=>{
+      track.addEventListener(evt, stopAutoplayTemporarily, { passive:true });
+    });
+
+    // Init
+    renderDots(0);
+    scrollToIndex(1, false);
+    startAutoplay();
+
+    window.addEventListener("resize", ()=> scrollToIndex(visualIndex, false));
+  </script>
+</body>
+</html>
